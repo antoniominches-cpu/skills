@@ -1,0 +1,21 @@
+{
+  "name": "skill-movie-finder",
+  "displayName": "Movie finder (web)",
+  "description": "Busca y consulta informacion de peliculas usando la API de TMDB.",
+  "version": "2.0.0",
+  "author": {
+    "name": "Juan Antonio Minches"
+  },
+  "network": {
+    "hosts": ["api.themoviedb.org"]
+  },
+  "userConfig": {
+    "tmdb_access_token": {
+      "type": "string",
+      "title": "Token de acceso de TMDB",
+      "description": "Token de acceso de lectura de The Movie Database (Ajustes > API > API Read Access Token).",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}
