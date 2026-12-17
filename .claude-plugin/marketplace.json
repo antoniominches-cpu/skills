@@ -1,22 +1,17 @@
 {
-  "name": "edteam-agent-skills",
+  "name": "minches-agent-skills",
   "owner": {
-    "name": "EDteam developers",
-    "email": "contacto@ed.team"
+    "name": "Juan Antonio Minches"
   },
   "metadata": {
-    "description": "EDteam example skills",
+    "description": "Skills propias, adaptadas del curso de EDteam",
     "version": "1.0.0"
   },
   "plugins": [
     {
       "name": "skill-movie-finder",
-      "description": "Collección de ejemplos de skills de los cursos de EDteam",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./skills/movie-finder"
-      ]
+      "description": "Busca peliculas en TMDB. Version que pide el token como credencial.",
+      "source": "./"
     }
   ]
 }
