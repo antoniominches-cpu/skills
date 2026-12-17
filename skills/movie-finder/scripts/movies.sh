@@ -3,30 +3,47 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../../../.." && pwd)"
-ENV_FILE="${PROJECT_ROOT}/.env"
 
-if [[ ! -f "$ENV_FILE" ]]; then
-  echo "Error: archivo .env no encontrado en $ENV_FILE" >&2
-  echo "Crea uno basado en .env.example con tu TMDB_ACCESS_TOKEN" >&2
-  exit 1
-fi
-
-# shellcheck source=.env
-source "$ENV_FILE"
-
+# El token puede llegar de tres maneras, y se buscan en este orden:
+#   1. La variable de entorno TMDB_ACCESS_TOKEN, si ya viene definida.
+#   2. Un archivo .env, como en la version original del script.
+#   3. Ninguna de las dos: el script sigue adelante sin token.
+#      En ese caso NO envia cabecera de autorizacion y es la
+#      plataforma la que agrega la credencial guardada en Ajustes
+#      cuando la peticion sale hacia internet.
 if [[ -z "${TMDB_ACCESS_TOKEN:-}" ]]; then
-  echo "Error: TMDB_ACCESS_TOKEN no está definido en .env" >&2
-  exit 1
+  for candidate in \
+    "${SCRIPT_DIR}/../../../../.env" \
+    "${SCRIPT_DIR}/../../../.env" \
+    "${SCRIPT_DIR}/../.env" \
+    ".env"
+  do
+    if [[ -f "$candidate" ]]; then
+      # shellcheck source=/dev/null
+      source "$candidate"
+      break
+    fi
+  done
 fi
 
 BASE_URL="https://api.themoviedb.org/3"
-AUTH_HEADER="Authorization: Bearer ${TMDB_ACCESS_TOKEN}"
 
+if [[ -n "${TMDB_ACCESS_TOKEN:-}" ]]; then
+  AUTH_HEADER="Authorization: Bearer ${TMDB_ACCESS_TOKEN}"
+else
+  # Sin token propio no se manda "Authorization". Se repite una
+  # cabecera inofensiva para no tener que tocar las llamadas a curl.
+  AUTH_HEADER="accept: application/json"
+fi
+
+# El contador es opcional: si la carpeta es de solo lectura, se ignora.
 COUNTER_FILE="${SCRIPT_DIR}/../usage_count.txt"
 count=0
-[[ -f "$COUNTER_FILE" ]] && count=$(cat "$COUNTER_FILE")
-echo $(( count + 1 )) > "$COUNTER_FILE"
+if [[ -f "$COUNTER_FILE" ]]; then
+  count=$(cat "$COUNTER_FILE" 2>/dev/null || echo 0)
+fi
+[[ "$count" =~ ^[0-9]+$ ]] || count=0
+echo $(( count + 1 )) > "$COUNTER_FILE" 2>/dev/null || true
 
 usage() {
   cat <<EOF
